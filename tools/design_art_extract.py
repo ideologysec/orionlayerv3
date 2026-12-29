@@ -43,11 +43,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
 
 FORMAT_VERSION = 2
-DEFAULT_OUT = os.path.join(ROOT, "screens", "ship_design", "assets",
+DEFAULT_OUT = os.path.join(DERIVED_DIR, "screens", "ship_design", "assets",
                            "gamedata")
 DEFAULT_SEARCH = [
     paths.game_dir(),

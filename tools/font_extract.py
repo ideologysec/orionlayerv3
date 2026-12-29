@@ -24,11 +24,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import lbx  # noqa: E402
 from core import paths  # noqa: E402
 
 LBX_NAME = "FONTS.LBX"
-OUT_DEFAULT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+OUT_DEFAULT = os.path.join(DERIVED_DIR,
                            "assets", "shared", "fonts", "font_styles.json")
 GLASS_BYTES = 16 * 4          # video.h:51 glass_colors[16], 4 bytes each
 # offsets inside s_font (orion2.h:869-887): selected_colors 8, height 2,

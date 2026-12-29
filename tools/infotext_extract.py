@@ -36,7 +36,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core import infotext, lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
-from core.config import load_settings  # noqa: E402
+from core.config import DERIVED_DIR, load_settings  # noqa: E402
 
 LANGUAGES = {"en": 0, "de": 1, "fr": 2, "es": 3, "it": 4}
 HELP_FILE = {"en": "HELP.LBX", "de": "GER_HELP.LBX", "fr": "FRE_HELP.LBX",
@@ -130,7 +130,7 @@ def main():
         "traits": trait_names(racestuf[RACESTUF_FIRST + LANGUAGES[lang]]),
         "groups": group_names(paths["BILLTEX2.LBX"], LANGUAGES[lang]),
     }
-    out_dir = args.out or os.path.join(ROOT, "assets", "shared", "names")
+    out_dir = args.out or os.path.join(DERIVED_DIR, "assets", "shared", "names")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, os.path.basename(infotext.text_file(lang)))
     with open(path, "w", encoding="utf-8") as fh:

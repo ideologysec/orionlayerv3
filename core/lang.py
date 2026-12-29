@@ -35,6 +35,8 @@ import logging
 import os
 import re
 
+from core.config import derived_source
+
 log = logging.getLogger("lang")
 
 #: The languages the switch offers, in its order; the first is the default.
@@ -307,6 +309,7 @@ def verbatim():
 def source(path):
     """(the path to read, its language) for a derived file: a file in a
     language whose file is absent is read in English."""
+    path = derived_source(path)
     m = _FILE.search(path)
     if m is None:
         return path, None
@@ -315,7 +318,7 @@ def source(path):
     # stays what it was, absent (decision 38's state, 061 #2)
     if lang == DEFAULT or lang not in LANGUAGES or os.path.exists(path):
         return path, lang
-    english = path[:m.start()] + f"_{DEFAULT}.json"
+    english = derived_source(path[:m.start()] + f"_{DEFAULT}.json")
     if path not in FALLBACKS:
         FALLBACKS[path] = english
         log.info("lang: no %s source for %s — the English file is read",

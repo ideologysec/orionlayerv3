@@ -277,6 +277,58 @@ def test_a_mod_picture_is_judged_by_its_header_before_it_is_decoded():
             raise AssertionError(f"{os.path.basename(bad)} was accepted")
 
 
+def test_missing_translation_reads_generated_english_before_bundled_english():
+    from pathlib import Path
+    from unittest.mock import patch
+    from core import config, lang
+
+    with tempfile.TemporaryDirectory() as tmp:
+        bundle, derived = (Path(tmp) / name for name in ("app", "user"))
+        bundle.mkdir()
+        derived.mkdir()
+        original = bundle / "names_en.json"
+        original.touch()
+        own = derived / original.name
+        own.touch()
+        requested = str(bundle / "names_de.json")
+        with patch.multiple(config, BASE_DIR=str(bundle), DERIVED_DIR=str(derived)), \
+                patch.dict(lang.FALLBACKS, clear=True):
+            assert lang.source(requested) == (str(own), "en")
+            own.unlink()
+            assert lang.source(requested) == (str(original), "en")
+
+
+def test_font_extraction_keeps_the_application_tree_unchanged():
+    import json
+    import shutil
+    from pathlib import Path
+
+    with tempfile.TemporaryDirectory() as tmp:
+        temp = Path(tmp)
+        bundle, derived = temp / "app", temp / "data"
+        project = Path(__file__).resolve().parents[1]
+        for rel in ("tools/font_extract.py", "core/config.py", "core/lbx.py",
+                    "core/paths.py"):
+            dest = bundle / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(project / rel, dest)
+        # A single synthetic font record; style 0 has a known height.
+        record = bytearray(9116)
+        struct.pack_into("<h", record, 1388, 19)
+        header = bytearray(2048)
+        struct.pack_into("<HHIII", header, 0, 1, 0xFEAD, 0, 2048,
+                         2048 + len(record))
+        lbx_path = temp / "font.lbx"
+        lbx_path.write_bytes(header + record)
+        subprocess.run([sys.executable, "-B", str(bundle / "tools/font_extract.py"),
+                        "--lbx", str(lbx_path)], check=True, capture_output=True,
+                       env=dict(os.environ, ORIONLAYER_DERIVED_DIR=str(derived),
+                                PYTHONPATH=""))
+        rel = "assets/shared/fonts/font_styles.json"
+        assert json.loads((derived / rel).read_text())["styles"][0]["height"] == 19
+        assert not (bundle / rel).exists()
+
+
 def test_macos_refresh_probe_uses_pygames_window():
     if sys.platform != "darwin":
         return

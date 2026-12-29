@@ -40,6 +40,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
 
@@ -83,7 +84,7 @@ def find_lbx(explicit):
 #: on reporting the references as absent. The identical fault was
 #: fixed in help_extract.py days earlier and not looked for here.
 DEFAULT_OUT = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    DERIVED_DIR,
     "screens", "galaxy_map", "assets", "nebula_ref")
 
 

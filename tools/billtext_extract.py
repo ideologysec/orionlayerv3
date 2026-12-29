@@ -43,7 +43,7 @@ from core import paths  # noqa: E402 — work order 229 D: the game folder
 from core.billtext import (  # noqa: E402
     ELEMENT_SIZE, FORMAT_VERSION, LANGUAGE_SLOTS, RESEARCH_MESSAGES,
     message_file)
-from core.config import BASE_DIR, load_settings  # noqa: E402
+from core.config import DERIVED_DIR, load_settings  # noqa: E402
 
 #: The language's slot inside each message's six entries, in
 #: `MOX::_settings.language`'s own order (jim.cpp:339-342).
@@ -130,7 +130,7 @@ def main():
                  f"or one this tool does not understand — nothing written."
                  + ("\n  " + "\n  ".join(problems[:5]) if problems else ""))
 
-    out_dir = args.out or os.path.join(BASE_DIR, "assets", "shared", "names")
+    out_dir = args.out or os.path.join(DERIVED_DIR, "assets", "shared", "names")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, os.path.basename(message_file(lang)))
     with open(path, "w", encoding="utf-8") as handle:

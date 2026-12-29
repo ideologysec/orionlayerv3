@@ -19,7 +19,7 @@ import shlex
 import threading
 
 from core import modsetup
-from core.config import BASE_DIR
+from core.config import DERIVED_DIR
 
 log = logging.getLogger("langsetup")
 
@@ -66,7 +66,7 @@ def plan_from(language, folder):
     (`language_dir`, `tools/language_files.py`): every extractor of the
     language, its files read from there."""
     language_files = modsetup.import_tool("language_files")
-    return [(os.path.join(BASE_DIR, "assets", "shared", "names"), argv)
+    return [(os.path.join(DERIVED_DIR, "assets", "shared", "names"), argv)
             for argv in language_files.steps(language, folder)]
 
 

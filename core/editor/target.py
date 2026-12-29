@@ -22,7 +22,8 @@ DEFAULT_MOD = "my_layout"
 
 
 def developer():
-    return os.environ.get(ENV, "").strip().lower() == "base"
+    return (config.DERIVED_DIR == config.BASE_DIR
+            and os.environ.get(ENV, "").strip().lower() == "base")
 
 
 class Target:
@@ -47,12 +48,15 @@ def resolve(app, screen):
     else:
         root, active = os.path.join(config.MODS_DIR, DEFAULT_MOD), False
     name = os.path.basename(os.path.normpath(root))
+    if config.DERIVED_DIR != config.BASE_DIR:
+        root = os.path.join(config.DERIVED_DIR, "mods", name)
     folder = os.path.join(root, "screens", screen.SCREEN_NAME)
     if active:
         return Target(folder, f"mod {name}")
+    settings = ("settings.json" if config.DERIVED_DIR == config.BASE_DIR
+                else os.path.join(config.DERIVED_DIR, "settings.json"))
     return Target(folder, f"mod {name} (not active yet)", False,
-                  f'Add "{name}" to "active_mods" in settings.json, '
-                  f"then restart.")
+                  f'Add "{name}" to "active_mods" in {settings}, then restart.')
 
 
 def prepare(target):

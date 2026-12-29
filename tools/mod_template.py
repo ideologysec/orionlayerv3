@@ -45,6 +45,7 @@ vdisplay.headless_clients()
 
 from core import (basepack, buildingart, modart, modlayout, modtexts,  # noqa: E402
                   researchart, usermod)
+from core.resources import base_roots  # noqa: E402
 from screens.colony_summary import colonyplanets  # noqa: E402
 
 STYLE = os.path.join(ROOT, "assets", "shared", "hud", "style.json")
@@ -201,7 +202,7 @@ def game_art():
     # the tree's extracted pictures and, since work order 241, the base
     # pack's own (the same tree paths; the tree's file first)
     found = {}
-    for root in (basepack.base_dir(), ROOT):
+    for root in reversed(base_roots()):
         for pattern in modart.GAME_ART:
             for path in glob.glob(os.path.join(root, pattern)):
                 found[os.path.relpath(path, root).replace(os.sep, "/")] = path

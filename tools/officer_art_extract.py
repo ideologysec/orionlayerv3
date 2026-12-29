@@ -63,13 +63,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import lbx  # noqa: E402
 from fleet_art_extract import _sha, find_lbx  # noqa: E402
 
 FORMAT_VERSION = 1
 
 #: Anchored to the project, never to the working directory.
-DEFAULT_OUT = os.path.join(ROOT, "screens", "leaders", "assets", "gamedata")
+DEFAULT_OUT = os.path.join(DERIVED_DIR, "screens", "leaders", "assets", "gamedata")
 
 #: OFFICER.LBX entries by the name the loader asks for.
 OFFICER_ENTRIES = {

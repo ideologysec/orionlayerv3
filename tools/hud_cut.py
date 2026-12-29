@@ -44,10 +44,11 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from core.config import DERIVED_DIR  # noqa: E402
 from core import basepack  # noqa: E402  (WO 241: the sources are in the base pack)
 HUD = basepack.source(os.path.join("assets", "shared", "hud", "galaxy_hud.png"),
                       ROOT)
-OUT = os.path.join(ROOT, "assets", "shared", "hud", "cut")
+OUT = os.path.join(DERIVED_DIR, "assets", "shared", "hud", "cut")
 
 #: HD EXTENSION `hud_4k` (Data, 1 November 2026: "nothing above 4K"). The
 #: sheet is 6704 px wide and every region below is in ITS pixels; the pieces

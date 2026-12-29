@@ -46,10 +46,11 @@ from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from core.config import DERIVED_DIR  # noqa: E402
 from core import basepack  # noqa: E402  (WO 241: the source is in the base pack)
 DEFAULT_SRC = basepack.source("screens/galaxy_map/assets/_black_hole_src.png",
                               ROOT)
-DEFAULT_OUT = "screens/galaxy_map/assets/black_hole.png"
+DEFAULT_OUT = os.path.join(DERIVED_DIR, "screens/galaxy_map/assets/black_hole.png")
 
 STAR_MEDIAN_RADIUS = 3      # kills point sources, keeps disc filaments
 NOISE_FLOOR = 14.0          # luma pedestal removed before the alpha curve
@@ -203,6 +204,7 @@ def main():
               f"turning. Nothing written.", file=sys.stderr)
         return 1
 
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     master.save(args.out)
     print(f"\nwrote {args.out}")
     return 0

@@ -4,10 +4,9 @@ Every file the game loads (assets, JSON data, skins, screens)
 is resolved through this module. The player's mod folder outside the
 tree comes first (`core/usermod.py`, decision 72 — the route for
 somebody who is not a developer); active mods are searched next,
-in the order listed in settings.json ("active_mods"); the base
-project is next, and the base pack outside the tree is the final
-fallback (`core/basepack.py`, work order 241: the repository holds no
-picture, so every default picture is found there).
+in the order listed in settings.json ("active_mods"). Generated files in
+ORIONLAYER_DERIVED_DIR come next when set, followed by the base project
+and the external base pack (`core/basepack.py`).
 
 A mod is a folder under mods/<mod_name>/ that mirrors the
 project structure. To override a file, a mod ships the same
@@ -31,9 +30,16 @@ import os
 import json
 import logging
 from core import artfilter, basepack, safejson, usermod
-from core.config import BASE_DIR, MODS_DIR
+from core.config import BASE_DIR, DERIVED_DIR, MODS_DIR
 
 log = logging.getLogger("resources")
+
+
+def base_roots():
+    """Non-mod asset roots, from highest to lowest priority."""
+    if DERIVED_DIR == BASE_DIR:
+        return BASE_DIR, basepack.base_dir()
+    return DERIVED_DIR, BASE_DIR, basepack.base_dir()
 
 
 class Resources:
@@ -46,11 +52,18 @@ class Resources:
 
         for name in (active_mods or []):
             mod_dir = os.path.join(MODS_DIR, name)
-            if not os.path.isdir(mod_dir):
+            roots = []
+            if DERIVED_DIR != BASE_DIR:
+                personal = os.path.join(DERIVED_DIR, "mods", name)
+                if os.path.isdir(personal):
+                    roots.append(personal)
+            if os.path.isdir(mod_dir):
+                roots.append(mod_dir)
+            if not roots:
                 log.warning("Active mod not found: %s", name)
                 continue
-            self.mod_dirs.append(mod_dir)
-            meta = self._read_meta(mod_dir, name)
+            self.mod_dirs.extend(roots)
+            meta = self._read_meta(roots[0], name)
             self.mods_meta.append(meta)
             log.info("Mod active: %s %s", meta.get("name", name),
                      meta.get("version", ""))
@@ -100,7 +113,7 @@ class Resources:
             p = os.path.join(mod_dir, relpath)
             if os.path.exists(p):
                 return p
-        for base in (BASE_DIR, basepack.base_dir()):
+        for base in base_roots():
             p = os.path.join(base, relpath)
             if os.path.exists(p):
                 return p
@@ -127,7 +140,7 @@ class Resources:
         """
         player = usermod.files_root()
         real = ([player] if player else []) + list(self.mod_dirs) + \
-            [BASE_DIR, basepack.base_dir()]
+            list(base_roots())
         if artfilter.active():
             # derived grey pictures come from the file that would have won,
             # so the mirror answers first (HD EXTENSION, artfilter.py)
@@ -146,7 +159,7 @@ class Resources:
             p = os.path.join(mod_dir, relpath)
             if os.path.isdir(p):
                 return artfilter.derived_dir(relpath, p)
-        for base in (BASE_DIR, basepack.base_dir()):
+        for base in base_roots():
             p = os.path.join(base, relpath)
             if os.path.isdir(p):
                 return artfilter.derived_dir(relpath, p)
@@ -182,7 +195,7 @@ class Resources:
             p = os.path.join(mod_dir, relpath)
             if os.path.exists(p) and p not in found:
                 found.append(p)
-        for base in (BASE_DIR, basepack.base_dir()):
+        for base in base_roots():
             p = os.path.join(base, relpath)
             if os.path.exists(p) and p not in found:
                 found.append(p)

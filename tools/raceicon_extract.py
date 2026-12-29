@@ -60,7 +60,7 @@ from core import lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
 from tools.raceicon_sheets import (  # noqa: E402
     SHEET_SCALE, contact_sheet, labelled_sheet, opaque_box)
-from core.config import BASE_DIR  # noqa: E402
+from core.config import DERIVED_DIR  # noqa: E402
 from screens.colony_summary import colonyfigures as figures  # noqa: E402
 
 #: The loader's own constants, imported and never repeated here.
@@ -153,7 +153,7 @@ DEFAULT_SEARCH = [
 #: shell happened to be in, and for one run that was the repository
 #: root.
 DEFAULT_OUT = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    DERIVED_DIR,
     "screens", "colony_summary", "assets", "raceicon_ref")
 
 
@@ -386,7 +386,7 @@ def dump_base_set(entries, headers, palette, lines):
                      f"is worse than the coloured cells it falls back "
                      f"to.")
         return 0
-    directory = os.path.join(BASE_DIR, FIGURE_DIR)
+    directory = os.path.join(DERIVED_DIR, FIGURE_DIR)
     os.makedirs(directory, exist_ok=True)
     written = 0
     for entry, name in base_set_entries():

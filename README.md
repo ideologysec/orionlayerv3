@@ -243,7 +243,23 @@ NEW GAME as in the original. Closing OrionLayer stops the game.
 
 ### On macOS (Apple silicon)
 
-There is no macOS installer. The source build reached the HD main menu in
+**Test app (Apple silicon).** The macOS packaging workflow produces a zipped,
+ad-hoc-signed `.app`, not a notarized release. It contains the frontend and
+its Python runtime, not the game, engine, base pictures or ambassador films.
+Download the workflow artifact, extract the ZIP and start `OrionLayer.app`.
+Use only an artifact from a build you trust.
+ 
+On first launch, select the extension-enabled native `orion2re` executable
+from an existing installation with `data/base.zip` beside it (inside `data/`).
+Select your own GOG Mac app or Master of Orion II game folder if asked. Setup
+uses a writable game folder, offers to download the base pictures if needed,
+and generates artwork and text outside the app. Allow several GB of free space.
+The default player folder is `~/Library/Application Support/OrionLayer/`;
+see `launcher.log` there if setup fails. Replace the app to update its code,
+not the player folder. Saved games remain in the writable game directory.
+Without a native engine installation, follow the source build below first.
+
+**From source.** The source build reached the HD main menu in
 a macOS 15.5 arm64 virtual machine. That test did not cover a full game,
 Intel Macs or physical Apple silicon Macs.
 

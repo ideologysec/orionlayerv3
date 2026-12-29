@@ -23,7 +23,7 @@ sys.path.insert(0, ROOT)
 
 from core import lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
-from core.config import BASE_DIR, load_settings  # noqa: E402
+from core.config import DERIVED_DIR, load_settings  # noqa: E402
 from core.racestuf import (  # noqa: E402
     FORMAT_VERSION, NAME_COUNT, NAME_ENTRY, RACE_COUNT, TRAIT_COUNT,
     TRAIT_ENTRY, string_file)
@@ -102,7 +102,7 @@ def main():
         "records": records(lbx.read_entry(path, TRAIT_ENTRY)),
         "names": names(lbx.read_entry(path, NAME_ENTRY[lang])),
     }
-    out = args.out or os.path.join(BASE_DIR, *string_file(lang).split("/"))
+    out = args.out or os.path.join(DERIVED_DIR, *string_file(lang).split("/"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(doc, handle, indent=2, ensure_ascii=False)

@@ -43,7 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core import lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
-from core.config import BASE_DIR, load_settings  # noqa: E402
+from core.config import DERIVED_DIR, load_settings  # noqa: E402
 from core.estrings import (  # noqa: E402
     ESTRINGS_COUNT, FORMAT_VERSION, OPTION_STRINGS, string_file)
 
@@ -167,7 +167,7 @@ def main():
     table = [decode(raw) for raw in strings]
     non_empty = sum(1 for text in table if text)
 
-    out_dir = args.out or os.path.join(BASE_DIR, "assets", "shared", "names")
+    out_dir = args.out or os.path.join(DERIVED_DIR, "assets", "shared", "names")
     os.makedirs(out_dir, exist_ok=True)
     out_path = os.path.join(out_dir, os.path.basename(string_file(lang)))
     with open(out_path, "w", encoding="utf-8") as handle:

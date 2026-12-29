@@ -65,7 +65,7 @@ from core import shipparts  # noqa: E402
 from core import technames  # noqa: E402
 from core.buildnames import (  # noqa: E402
     BUILDING_COUNT, BUILDING_FIRST_STRING, FORMAT_VERSION, name_file)
-from core.config import BASE_DIR, load_settings  # noqa: E402
+from core.config import DERIVED_DIR, load_settings  # noqa: E402
 
 #: The language index `Load_Tech_Names_` passes as the entry number,
 #: in `MOX::_settings.language`'s own order (English, German, French,
@@ -235,7 +235,7 @@ def main():
         if text:
             buildings[str(index)] = text
 
-    out_dir = args.out or os.path.join(BASE_DIR, "assets", "shared", "names")
+    out_dir = args.out or os.path.join(DERIVED_DIR, "assets", "shared", "names")
     os.makedirs(out_dir, exist_ok=True)
     write_ship_parts(strings, lang, args.lbx, out_dir)
     write_tech_names(strings, lang, args.lbx, out_dir)

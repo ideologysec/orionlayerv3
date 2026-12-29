@@ -524,8 +524,8 @@ def fills_a_picture(target):
     picture OrionLayer asks for: the tree has it, it is a slot, the base
     pack has it, or it is a ship master. What `init` indexes, and what
     `tools/mod_migrate.py` holds a file to before it moves it."""
-    from core.config import BASE_DIR
-    return (os.path.exists(os.path.join(BASE_DIR, target))
+    from core.config import BASE_DIR, derived_source
+    return (os.path.exists(derived_source(os.path.join(BASE_DIR, target)))
             or is_slot(target) or _in_base_pack(target)
             or target.startswith(SHIP_MASTERS + "/"))
 

@@ -57,13 +57,13 @@ from core.hestrings import string_file as hestrings_file  # noqa: E402
 from core.technames import name_file as technames_file  # noqa: E402
 from core.billtext import message_file as billtext_file  # noqa: E402
 from core.kentext import string_file as kentext_file  # noqa: E402
-from screens.fleets.fltart import GAMEDATA as _fltart_gamedata  # noqa: E402
-from screens.leaders.ldrart import GAMEDATA as _ldrart_gamedata  # noqa: E402
-from screens.races.racesart import GAMEDATA as _racesart_gamedata  # noqa: E402
-from screens.ship_design.sdart import GAMEDATA as _sdart_gamedata  # noqa: E402
-from screens.audience.auart import GAMEDATA as _auart_gamedata  # noqa: E402
-from screens.colony.colart import GAMEDATA as _colart_gamedata  # noqa: E402
-from screens.ground_combat.gcart import GAMEDATA as _gcart_gamedata  # noqa: E402
+from screens.fleets.fltart import REL as _fltart_rel  # noqa: E402
+from screens.leaders.ldrart import REL as _ldrart_rel  # noqa: E402
+from screens.races.racesart import REL as _racesart_rel  # noqa: E402
+from screens.ship_design.sdart import REL as _sdart_rel  # noqa: E402
+from screens.audience.auart import REL as _auart_rel  # noqa: E402
+from screens.colony.colart import REL as _colart_rel  # noqa: E402
+from screens.ground_combat.gcart import REL as _gcart_rel  # noqa: E402
 from screens.info.infoart import REL as _infoart_rel  # noqa: E402
 from core.skildesc import string_file as skildesc_file  # noqa: E402
 from core.racestuf import string_file as racestuf_file  # noqa: E402
@@ -71,7 +71,7 @@ from core.techdesc import string_file as techdesc_file  # noqa: E402
 from core.infotext import text_file as infotext_file  # noqa: E402
 from screens.colony_summary.colonyfigures import (  # noqa: E402
     FIGURE_DIR, all_names)
-from core.config import load_settings      # noqa: E402
+from core.config import DERIVED_DIR, load_settings      # noqa: E402
 from core.helptext import help_file        # noqa: E402
 
 #: Where git looks for this project's hooks. A clone does not inherit git
@@ -95,22 +95,21 @@ HOOKS_PATH = "tools/githooks"
 #: list exists to make loud.
 HOOKS = ("pre-commit", "pre-push")
 
-GM = os.path.join(ROOT, "screens", "galaxy_map", "assets")
-CS = os.path.join(ROOT, "screens", "colony_summary", "assets")
-#: IMPORTED, not spelled again — `fltart.GAMEDATA` is where the
-#: loader looks and therefore the only place that may decide it.
-FLEET_GAMEDATA = _fltart_gamedata
-LEADER_GAMEDATA = _ldrart_gamedata
-RACES_GAMEDATA = _racesart_gamedata
-DESIGN_GAMEDATA = _sdart_gamedata
-AUDIENCE_GAMEDATA = _auart_gamedata
-COLONY_GAMEDATA = _colart_gamedata
-INVASION_GAMEDATA = _gcart_gamedata
+GM = os.path.join(DERIVED_DIR, "screens", "galaxy_map", "assets")
+CS = os.path.join(DERIVED_DIR, "screens", "colony_summary", "assets")
+#: Use the same relative resource names as the screen loaders.
+FLEET_GAMEDATA = os.path.join(DERIVED_DIR, _fltart_rel)
+LEADER_GAMEDATA = os.path.join(DERIVED_DIR, _ldrart_rel)
+RACES_GAMEDATA = os.path.join(DERIVED_DIR, _racesart_rel)
+DESIGN_GAMEDATA = os.path.join(DERIVED_DIR, _sdart_rel)
+AUDIENCE_GAMEDATA = os.path.join(DERIVED_DIR, _auart_rel)
+COLONY_GAMEDATA = os.path.join(DERIVED_DIR, _colart_rel)
+INVASION_GAMEDATA = os.path.join(DERIVED_DIR, _gcart_rel)
 
 #: (tool, arguments, a path that must exist afterwards, what it is)
 STEPS = [
     ("make_ship_icons.py", [],
-     os.path.join(GM, "ships", "player"),
+     os.path.join(GM, "ships", "player", "0.png"),
      "ship and monster steps, scaled from ships/_src/"),
     ("make_black_hole_master.py", [],
      os.path.join(GM, "black_hole.png"),
@@ -122,7 +121,7 @@ STEPS = [
      os.path.join(CS, "surfaces", "gaia.png"),
      "10 planet surface pictures, cut from assets/_src/surfaces/"),
     ("hud_cut.py", [],
-     os.path.join(ROOT, "assets", "shared", "hud", "cut",
+     os.path.join(DERIVED_DIR, "assets", "shared", "hud", "cut",
                   "title_plate.png"),
      "12 HUD icons and the title plate, cut from assets/shared/hud/ "
      "(decision 71)"),
@@ -201,14 +200,14 @@ def from_game(settings=None):
     if lang != "en":
         cmd += f" --lang {lang}"
     return [
-        (os.path.join(ROOT, *help_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *help_file(lang).split("/")),
          f"context-help texts ({lang}) — without them every right "
          f"click shows a placeholder, not the game's text",
          cmd),
-        (os.path.join(GM, "nebula_ref"),
+        (os.path.join(GM, "nebula_ref", "summary.txt"),
          "nebula reference",
          "python tools/nebula_extract.py /path/to/starbg.lbx"),
-        (os.path.join(ROOT, *build_name_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *build_name_file(lang).split("/")),
          f"building names ({lang}) — without them the colony summary's "
          f"BUILDING column says so instead of naming what is being "
          f"built",
@@ -216,7 +215,7 @@ def from_game(settings=None):
          + (f" --lang {lang}" if lang != "en" else "")),
         # THE SAME EXTRACTION WRITES A SECOND FILE (fundament 64): the
         # ship part names for the Planets panel's monster values.
-        (os.path.join(ROOT, *shipparts_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *shipparts_file(lang).split("/")),
          f"ship part names ({lang}) — without them the Planets panel "
          f"shows weapon, shield, special and hull numbers instead of "
          f"names",
@@ -225,7 +224,7 @@ def from_game(settings=None):
         # AND A THIRD FILE OUT OF THE SAME BLOCK (work order 130 D):
         # the research field and application names, which are the first
         # two tables TECHNAME's walk passes on its way to the buildings.
-        (os.path.join(ROOT, *technames_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *technames_file(lang).split("/")),
          f"research names ({lang}) — without them the research select "
          f"screen cannot name a field or a choice, and hands over to "
          f"the fallback view rather than drawing numbers",
@@ -234,7 +233,7 @@ def from_game(settings=None):
         # BILLTEXT.LBX: the research panel's own wording. A message per
         # six LBX entries, one per language — not a block like the rest
         # (jim.cpp:336-359).
-        (os.path.join(ROOT, *billtext_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *billtext_file(lang).split("/")),
          f"research panel wording ({lang}) — without them the panel "
          f"has no 'Pure research' row label, no 'Research cost: ' and "
          f"no category names, and falls back",
@@ -244,12 +243,12 @@ def from_game(settings=None):
         # original's own table (fonts.cpp:135-154). Nothing draws from it
         # yet — it turns the sizes measured off screenshots into
         # transcriptions (state `core.fonts`).
-        (os.path.join(ROOT, "assets", "shared", "fonts", "font_styles.json"),
+        (os.path.join(DERIVED_DIR, "assets", "shared", "fonts", "font_styles.json"),
          "font style heights",
          "python tools/font_extract.py"),
         # MAINTEXT.LBX: the system-special descriptions. Nothing draws
         # them yet — the galaxy map's popups are their own brief.
-        (os.path.join(ROOT, *maintext_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *maintext_file(lang).split("/")),
          f"system special descriptions ({lang})",
          "python tools/maintext_extract.py"
          + (f" --lang {lang}" if lang != "en" else "")),
@@ -262,7 +261,7 @@ def from_game(settings=None):
         # column blank on exactly the saves a player is most likely
         # to open, which is how it stayed blank until 7 September
         # 2026.
-        (os.path.join(ROOT, *estrings_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *estrings_file(lang).split("/")),
          f"option strings ({lang}) — without them the BUILDING column "
          f"is blank for Trade Goods, Housing and every other "
          f"non-building the game can produce",
@@ -271,7 +270,7 @@ def from_game(settings=None):
         # HAROLD'S MESSAGE STRINGS (brief 101): the Planets list's
         # "-25% prod", "%d prod/worker", "%d max pop" and its status
         # line come from HESTRNGS.LBX, decision 38's pattern.
-        (os.path.join(ROOT, *hestrings_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *hestrings_file(lang).split("/")),
          f"message strings ({lang}) — without them the Planets list "
          f"shows its values without the original's wording",
          "python tools/hestrings_extract.py"
@@ -281,14 +280,14 @@ def from_game(settings=None):
         # extraction leaves a directory that exists and is short, and
         # a check on the directory would call that done. The loader
         # reports "partial" for the same reason.
-        (os.path.join(ROOT, FIGURE_DIR, all_names()[0]),
+        (os.path.join(DERIVED_DIR, FIGURE_DIR, all_names()[0]),
          f"population figures ({len(all_names())} sprites) — without "
          f"them the colony summary draws coloured cells instead of "
          f"the game's own colonists",
          "python tools/raceicon_extract.py"),
         # TECHDESC.LBX (work order 185): the Ship Designer's special
         # descriptions and weapon notes.
-        (os.path.join(ROOT, *techdesc_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *techdesc_file(lang).split("/")),
          f"ship design descriptions ({lang}) — without them the Ship "
          f"Designer shows its specials and weapons without the game's "
          f"one-line descriptions",
@@ -299,7 +298,7 @@ def from_game(settings=None):
         # was written**, so a clone was never told to run it and this
         # report never said the file was absent. Found by the check
         # below, which is the whole reason the check exists.
-        (os.path.join(ROOT, *kentext_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *kentext_file(lang).split("/")),
          f"weapon firing-arc words ({lang}) — without them the Fleets "
          f"ship panel lists a weapon with no arc after its name",
          "python tools/kentext_extract.py"
@@ -354,14 +353,12 @@ def from_game(settings=None):
          "black, without the room and the ambassador",
          "python tools/audience_art_extract.py"),
         # THE INFO SCREEN'S TECH REVIEW PICTURES (work order 196 F).
-        (os.path.join(ROOT, *_infoart_rel.split("/"), "manifest.json"),
+        (os.path.join(DERIVED_DIR, *_infoart_rel.split("/"), "manifest.json"),
          "Tech Review pictures — without them the Info screen's Tech Review "
          "shows an empty picture box",
          "python tools/info_art_extract.py"),
-        # THE STAR SYSTEM WINDOW'S FLEET PICTURES (work order 326 C). Checked
-        # by the first picture, as the population figures are: a .json here
-        # would also have to be on check 062's absent-allowed list.
-        (os.path.join(GM, "gamedata", "sysship_273.bin"),
+        # The extractor writes its manifest after the pictures and palette.
+        (os.path.join(GM, "gamedata", "sysship_manifest.json"),
          "star system window fleet pictures — without them the window's "
          "fleet bar shows the map's ship icon instead of the original's",
          "python tools/sysship_art_extract.py"),
@@ -369,33 +366,33 @@ def from_game(settings=None):
         # and the Antaran room. Checked by the first picture, as the fleet
         # pictures are (a .json here would also have to be on check 062's
         # absent-allowed list).
-        (os.path.join(ROOT, "assets", "shared", "turnpopup", "gamedata",
+        (os.path.join(DERIVED_DIR, "assets", "shared", "turnpopup", "gamedata",
                       "event_0.bin"),
          "turn popup pictures — without them the GNN popup draws the studio "
          "for every event and the Antaran room draws its text panel",
          "python tools/popup_art_extract.py"),
         # THE SCORE SCREEN'S PORTRAITS (work order 406): checked by the first
         # picture, as the popups' are.
-        (os.path.join(ROOT, "assets", "shared", "score", "gamedata",
+        (os.path.join(DERIVED_DIR, "assets", "shared", "score", "gamedata",
                       "score_2.bin"),
          "score screen portraits — without them the eliminated players are "
          "named on their lines and no portrait is drawn",
          "python tools/score_art_extract.py"),
         # THE TACTICAL BATTLE (work order 197 C): ships, planets, ordnance,
         # effects and the battle palette.
-        (os.path.join(ROOT, "screens", "combat", "assets", "gamedata",
+        (os.path.join(DERIVED_DIR, "screens", "combat", "assets", "gamedata",
                       "manifest.json"),
          "battle artwork — without it the HD battle draws its units as rings "
          "on black",
          "python tools/combat_art_extract.py"),
         # THE INFO SCREEN (work order 175 D): the Reference topic lists,
         # the trait names and the Tech Review's group names.
-        (os.path.join(ROOT, *infotext_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *infotext_file(lang).split("/")),
          f"Info screen texts ({lang}) — without them the Reference lists "
          f"no topics and Race Statistics names no traits",
          "python tools/infotext_extract.py"
          + (f" --lang {lang}" if lang != "en" else "")),
-        (os.path.join(ROOT, *skildesc_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *skildesc_file(lang).split("/")),
          f"officer skill help texts ({lang}) — without them a right "
          f"click on a leader's skill opens a box that says the text is "
          f"not extracted",
@@ -403,12 +400,47 @@ def from_game(settings=None):
          + (f" --lang {lang}" if lang != "en" else "")),
         # SELECT RACE'S TRAITS (work order 209 A2): the stock races'
         # records and the trait names, every language in one file.
-        (os.path.join(ROOT, *racestuf_file(lang).split("/")),
+        (os.path.join(DERIVED_DIR, *racestuf_file(lang).split("/")),
          f"race traits ({lang}) — without them Select Race lists no "
          f"traits, only the command that extracts them",
          "python tools/racestuf_extract.py"
          + (f" --lang {lang}" if lang != "en" else "")),
     ]
+
+
+def packaged_game():
+    """Required game outputs: English fallback plus available localized inputs."""
+    from core import helptext, hestrings, lang, maintext, paths, skildesc, techdesc
+
+    for path, what, cmd in from_game({"language": "en"}):
+        # Some extractors otherwise take the language from settings.json.
+        yield path, what, cmd + (" --lang en" if path.endswith("_en.json") else "")
+        if cmd == "python tools/raceicon_extract.py":
+            # The first PNG alone also exists after an interrupted extraction.
+            for name in all_names()[1:]:
+                yield os.path.join(DERIVED_DIR, FIGURE_DIR, name), name, cmd
+
+    language = effective_language(load_settings())
+    if language not in lang.LANGUAGES or language == "en":
+        return
+    from tools.estrings_extract import LANGUAGE_FILES as estring_files
+    by_tool = {
+        "help_extract.py": helptext.HELP_LBX,
+        "infotext_extract.py": helptext.HELP_LBX,
+        "estrings_extract.py": estring_files,
+        "hestrings_extract.py": hestrings.LANGUAGE_FILES,
+        "maintext_extract.py": maintext.LBX_BY_LANGUAGE,
+        "skildesc_extract.py": skildesc.LANGUAGE_FILES,
+        "techdesc_extract.py": techdesc.LANGUAGE_FILES,
+    }
+    folder = paths.lbx_dir()
+    for path, what, cmd in from_game({"language": language}):
+        if not path.endswith(f"_{language}.json"):
+            continue
+        filenames = by_tool.get(os.path.basename(cmd.split()[1]))
+        if filenames and not lang.find_file(folder, filenames[language]):
+            continue  # The runtime reads the English file for this table.
+        yield path, what, cmd
 
 
 def run(tool, extra):
@@ -480,8 +512,12 @@ def extract(cmd):
             return False
         args[args.index("/path/to/starbg.lbx")] = lbx
     env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
-    return subprocess.run([sys.executable, *args], cwd=ROOT, env=env,
-                          capture_output=True).returncode == 0
+    proc = subprocess.run([sys.executable, *args], cwd=ROOT, env=env,
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace")
+    if proc.returncode:
+        print("\n" + "\n".join((proc.stderr or proc.stdout).splitlines()[-6:]))
+    return proc.returncode == 0
 
 
 def main():
@@ -526,8 +562,9 @@ def main():
         # Work order 243: a player gets the pack from this tree's release
         # (basepack.release_url), checked file by file as it is installed.
         if basepack_tool.fetch(basepack.base_dir(),
-                               log=lambda m: print("  " + m)) == 0:
-            pack = basepack.problems()
+                               log=lambda m: print("  " + m)) != 0:
+            return 1
+        pack = basepack.problems()
     if pack:
         for line in pack:
             print("  " + line)
@@ -588,32 +625,34 @@ def main():
             print(f"    {'ok      ' if present else 'MISSING '} {what}")
             continue
         print(f"    {what} ...", end=" ", flush=True)
-        if run(tool, extra):
+        if run(tool, extra) and (not args.packaged or os.path.isfile(produced)):
             print("ok")
         else:
             failed.append(tool)
 
     print("\n  Derived from your Master of Orion 2 installation:")
     ran = {}
-    for path, what, cmd in from_game():
+    for path, what, cmd in (packaged_game() if args.packaged else from_game()):
         if not os.path.exists(path) and args.extract and not args.check:
             if cmd not in ran:
                 shown = cmd.replace(" /path/to/starbg.lbx", "")
                 print(f"    extracting: {shown} ...", end=" ", flush=True)
                 ran[cmd] = extract(cmd)
                 print("ok" if ran[cmd] else "FAILED")
+                if not ran[cmd] and args.packaged:
+                    failed.append(cmd)
         if os.path.exists(path):
             print(f"    ok       {what}")
         else:
-            # Not a failure: the app explains this itself and names
-            # the command. Setup only has to make it visible.
             print(f"    absent   {what} — run: {cmd}")
+            if args.packaged and args.extract and not args.check and cmd not in failed:
+                failed.append(cmd)
 
     for line in [] if args.packaged else engine_report():
         print(line)
 
     if failed:
-        print(f"\n{len(failed)} generator(s) failed: {', '.join(failed)}")
+        print(f"\n{len(failed)} step(s) failed: {', '.join(failed)}")
         return 1
     if args.check:
         print("\nCheck only, nothing was rebuilt.")

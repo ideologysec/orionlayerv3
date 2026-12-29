@@ -55,6 +55,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(
     os.path.abspath(__file__))))
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import helpformat  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
 from core import lbx  # noqa: E402
@@ -77,8 +78,7 @@ DEFAULT_SEARCH = [
 #: loader resolves through core.resources, which is rooted at
 #: BASE_DIR — so a relative default would write a file nothing reads
 #: the moment the tool is run from anywhere but the project root.
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_DIR = os.path.join(PROJECT_ROOT, *HELP_DIR.split("/"))
+OUT_DIR = os.path.join(DERIVED_DIR, *HELP_DIR.split("/"))
 
 
 def find_lbx(explicit, filename):

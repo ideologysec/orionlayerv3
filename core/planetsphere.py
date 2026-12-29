@@ -81,26 +81,17 @@ def surface_path(res, name):
 
 
 def in_base(root):
-    """True for the tree and the base pack, the two places OrionLayer's own
-    files live; any other root is a mod's."""
-    from core import basepack
-    from core.config import BASE_DIR
-    return os.path.abspath(root) in (os.path.abspath(BASE_DIR),
-                                     os.path.abspath(basepack.base_dir()))
+    """Whether OrionLayer supplied the surface rather than a mod."""
+    from core.resources import base_roots
+    return os.path.abspath(root) in base_roots()
 
 
 def mod_map(res, name):
     """True when a mod supplies this type's surface map."""
+    from core.resources import base_roots
     path = surface_path(res, name)
     return bool(path) and not any(
-        os.path.abspath(path).startswith(os.path.abspath(b) + os.sep)
-        for b in _base_roots())
-
-
-def _base_roots():
-    from core import basepack
-    from core.config import BASE_DIR
-    return (BASE_DIR, basepack.base_dir())
+        os.path.abspath(path).startswith(b + os.sep) for b in base_roots())
 
 
 def _stamp(path):

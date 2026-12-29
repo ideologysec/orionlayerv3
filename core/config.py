@@ -12,6 +12,21 @@ REF_H = 1080
 
 # --- Paths ---
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Set before startup by the app launcher. The source checkout remains the
+# default output location for developers running the tools directly.
+DERIVED_DIR = os.path.abspath(os.path.expanduser(
+    os.environ.get("ORIONLAYER_DERIVED_DIR") or BASE_DIR))
+
+
+def derived_source(path):
+    """Read a generated file from the writable tree before the bundled copy."""
+    if DERIVED_DIR != BASE_DIR and path.startswith(BASE_DIR + os.sep):
+        candidate = os.path.join(DERIVED_DIR, path[len(BASE_DIR) + 1:])
+        if os.path.exists(candidate):
+            return candidate
+    return path
+
+
 SETTINGS_PATH = os.path.join(BASE_DIR, "settings.json")
 SCREENS_DIR = os.path.join(BASE_DIR, "screens")
 MODS_DIR = os.path.join(BASE_DIR, "mods")
@@ -32,9 +47,10 @@ def load_settings():
     """Load settings.json. Returns defaults if it is absent, will not
     parse or is not an object (work order 324 c: one log line, never an
     exception out of the start)."""
-    if os.path.exists(SETTINGS_PATH):
+    path = derived_source(SETTINGS_PATH)
+    if os.path.exists(path):
         from core import safejson
-        data = safejson.read(SETTINGS_PATH, dict)
+        data = safejson.read(path, dict)
         if data is not None:
             return data
     return {

@@ -42,6 +42,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import basepack, zoomtables as zt  # noqa: E402
 from core.shipcut import (KINDS, PANEL_FILE, SRC_REL, OUT_REL,  # noqa: E402
                           is_greyscale, native_dim, render_panel,
@@ -71,7 +72,7 @@ def main():
     base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--src", default=basepack.source(SRC_REL, base))
-    ap.add_argument("--out", default=os.path.join(base, OUT_REL))
+    ap.add_argument("--out", default=os.path.join(DERIVED_DIR, OUT_REL))
     ap.add_argument("--sheet", action="store_true",
                     help="also write _contact_sheet.png next to --out")
     args = ap.parse_args()

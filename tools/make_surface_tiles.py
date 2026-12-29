@@ -52,13 +52,14 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from core.config import DERIVED_DIR  # noqa: E402
 from core import basepack  # noqa: E402
 from screens.colony_summary.colonyplanets import NAMES  # noqa: E402
 
 SHEET = basepack.source(os.path.join(
     "screens", "colony_summary", "assets", "_src", "surfaces",
     "planet_surfaces.png"), ROOT)
-OUT_DIR = os.path.join(ROOT, "screens", "colony_summary", "assets",
+OUT_DIR = os.path.join(DERIVED_DIR, "screens", "colony_summary", "assets",
                        "surfaces")
 
 #: The sheet the rule below was measured on. A replaced sheet is

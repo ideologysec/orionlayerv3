@@ -37,7 +37,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from core import lbx  # noqa: E402
 from core import paths  # noqa: E402 — work order 229 D: the game folder
 from core import maintext  # noqa: E402
-from core.config import BASE_DIR, load_settings  # noqa: E402
+from core.config import DERIVED_DIR, load_settings  # noqa: E402
 
 INSTALL = paths.lbx_dir()
 
@@ -118,7 +118,7 @@ def main():
         sys.exit(f"{path}: no entry is a {maintext.RECORD_SIZE}-byte record "
                  f"array — not a MAINTEXT file; nothing written.")
     target = write(entries, path, lang,
-                   args.out or os.path.join(BASE_DIR, "assets", "shared",
+                   args.out or os.path.join(DERIVED_DIR, "assets", "shared",
                                             "names"))
     print(f"wrote {target}: {len(entries)} descriptions"
           + (f", {skipped} entries skipped" if skipped else ""))

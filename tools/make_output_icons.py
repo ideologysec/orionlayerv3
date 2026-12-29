@@ -84,10 +84,11 @@ from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from core.config import DERIVED_DIR  # noqa: E402
 from core import basepack  # noqa: E402  (WO 241: the sources are in the base pack)
 SRC_REL = os.path.join("screens", "colony_summary", "assets", "_src", "output")
 SRC_DIR = os.path.join(ROOT, SRC_REL)
-OUT_DIR = os.path.join(ROOT, "screens", "colony_summary", "assets",
+OUT_DIR = os.path.join(DERIVED_DIR, "screens", "colony_summary", "assets",
                        "output")
 LAYOUT = os.path.join(ROOT, "screens", "colony_summary", "layout.json")
 
