@@ -21,7 +21,9 @@ code = {'core', 'screens', 'tools', 'launcher', 'mods'}
 config = {'assets', 'screens', 'mods', 'graphics_mods'}
 external = sys.stdlib_module_names | {'pygame', 'PIL', 'numpy', 'scipy'}
 imports = {'import tkinter.filedialog'}
-datas = []
+stage = Path(os.environ['ORION_ENGINE_STAGE'])
+datas = [(str(stage / 'engine/data'), 'engine/data'),
+         (str(stage / 'licenses/orion2re'), 'licenses/orion2re')]
 for raw in tracked.split(b'\0'):
     if not raw:
         continue
@@ -62,6 +64,7 @@ scan = Path(os.environ['ORION_BUILD_ROOT']) / 'import-scan'
 scan.mkdir(parents=True, exist_ok=True)
 (scan / '_orion_runtime_deps.py').write_text('\n'.join(sorted(imports)) + '\n')
 a = Analysis([str(here / 'entry.py')], pathex=[str(scan)], datas=datas,
+             binaries=[(str(stage / 'engine/orion2re'), 'engine')],
              hiddenimports=['_orion_runtime_deps'])
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='OrionLayer',

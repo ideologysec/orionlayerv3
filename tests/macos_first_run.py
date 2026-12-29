@@ -24,6 +24,7 @@ class Provisioning(unittest.TestCase):
             (source / 'data/user.cfg').write_text('original')
             engine = root / 'installation/orion2re'
             (engine.parent / 'data').mkdir(parents=True)
+            engine.write_bytes(b'first engine')
             (engine.parent / 'data/base.zip').touch()
             (engine.parent / 'data/user.cfg').write_text('vendor')
             with patch.dict(os.environ, ORIONLAYER_GAME_SOURCE=str(gog),
@@ -34,9 +35,11 @@ class Provisioning(unittest.TestCase):
                 self.assertFalse((source / 'data/base.zip').exists())
                 (game / 'data/user.cfg').write_text('custom')
                 (game / 'SAVE1.GAM').write_bytes(b'save')
+                engine.write_bytes(b'updated engine')
                 self.assertEqual(choose_game(home, engine), game)
                 self.assertEqual((game / 'data/user.cfg').read_text(), 'custom')
                 self.assertEqual((game / 'SAVE1.GAM').read_bytes(), b'save')
+                self.assertEqual((game / 'orion2re').read_bytes(), b'updated engine')
 
 
 if __name__ == '__main__':

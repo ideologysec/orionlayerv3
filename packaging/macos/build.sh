@@ -12,10 +12,22 @@ if [ "$(uname -s):$(uname -m)" != Darwin:arm64 ]; then
     exit 1
 fi
 "$ORION_BUILD_PYTHON" -c 'import platform, pygame, PIL, numpy, scipy.ndimage, PyInstaller; assert platform.machine() == "arm64", "arm64 Python required"'
+mkdir -p "$ORION_BUILD_ROOT"
+ORION_ENGINE_STAGE=$(mktemp -d "$ORION_BUILD_ROOT/engine-stage.XXXXXX")
+export ORION_ENGINE_STAGE
+trap 'rm -rf "$ORION_ENGINE_STAGE"' EXIT
+sh "$here/build-engine.sh" "$ORION_ENGINE_STAGE"
 "$ORION_BUILD_PYTHON" -m PyInstaller --clean --noconfirm \
     --workpath "$ORION_BUILD_ROOT/work" --distpath "$ORION_DIST_DIR" "$here/OrionLayer.spec"
 app=$ORION_DIST_DIR/OrionLayer.app
 /usr/bin/lipo "$app/Contents/MacOS/OrionLayer" -verify_arch arm64
+engine=$app/Contents/Resources/engine
+/usr/bin/lipo "$engine/orion2re" -verify_arch arm64
+test -x "$engine/orion2re"
+test -s "$engine/data/base.zip"
+test -s "$engine/data/orion2re.cfg"
+test -s "$engine/data/mods/basic.zip"
+test -s "$app/Contents/Resources/licenses/orion2re/SOURCE.txt"
 /usr/bin/codesign --verify --deep --strict "$app"
 "$app/Contents/MacOS/OrionLayer" -c 'import pygame, PIL.Image, numpy, scipy.ndimage'
 archive=$ORION_DIST_DIR/OrionLayer-macOS-arm64.zip

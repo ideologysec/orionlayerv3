@@ -10,7 +10,7 @@ permissions:
 jobs:
   bundle:
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -19,12 +19,19 @@ jobs:
         with:
           python-version: '3.12'
           architecture: arm64
+      - name: Check native engine toolchain
+        run: |
+          test "$(uname -m)" = arm64
+          xcrun --find clang++
+          cmake --version
+          ninja --version
       - name: Install build dependencies
         run: python -m pip install --only-binary=:all: -r requirements.txt 'PyInstaller>=6.12,<7'
       - name: Check launcher and game-file provisioning
         run: |
           python tests/unit.py
           python tests/macos_first_run.py
+          python tests/macos_media_setup.py
       - name: Build, verify and archive the app
         run: sh packaging/macos/build.sh
         env:

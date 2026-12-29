@@ -1,5 +1,6 @@
-"""Finder launcher. The bundle is immutable; the player owns the engine and game."""
+"""Finder launcher. The bundle supplies the engine, the player supplies the game."""
 import fcntl
+import filecmp
 import os
 from pathlib import Path
 import runpy
@@ -36,16 +37,32 @@ def apple(expression, message):
     return result.stdout.rstrip('\n')
 
 
+def install_engine(engine, game):
+    """Deploy alongside the LBXs, even on updates. Keep player config and mods."""
+    def install(src, dst):
+        if dst.is_file() and filecmp.cmp(src, dst, shallow=False):
+            return
+        with tempfile.TemporaryDirectory(dir=dst.parent) as scratch:
+            candidate = Path(scratch) / dst.name
+            shutil.copy2(src, candidate)
+            candidate.replace(dst)
+
+    for src in (engine.parent / 'data').rglob('*'):
+        if src.is_file():
+            dst = game / src.relative_to(engine.parent)
+            dst.parent.mkdir(exist_ok=True, parents=True)
+            if not dst.exists() or dst == game / 'data/base.zip':
+                install(src, dst)
+    install(engine, game / 'orion2re')
+
+
 def choose_game(home, engine):
     from core import paths
-    existing = Path(paths.game_dir())
-    inside_app = any(p.suffix.lower() == '.app' for p in (existing, *existing.parents))
-    if not inside_app and paths._has_marker(existing) and (existing / 'data/base.zip').is_file():
-        return existing
     dest = home / 'game'
     if dest.exists():
-        if not paths._has_marker(dest) or not (dest / 'data/base.zip').is_file():
+        if not paths._has_marker(dest):
             raise ValueError(f'Incomplete game at {dest}. Back it up before repeating setup.')
+        install_engine(engine, dest)
         return dest
     source = os.environ.get('ORIONLAYER_GAME_SOURCE')
     if not source:
@@ -60,14 +77,9 @@ def choose_game(home, engine):
     with tempfile.TemporaryDirectory(dir=home) as scratch:
         staged = Path(scratch) / 'game'
         shutil.copytree(source, staged)
-        if not (staged / 'data/base.zip').is_file():
-            def copy_missing(src, dst):
-                if not os.path.exists(dst):
-                    shutil.copy2(src, dst)
-            shutil.copytree(engine.parent / 'data', staged / 'data',
-                            dirs_exist_ok=True, copy_function=copy_missing)
         for p in [staged, *staged.rglob('*')]:
             p.chmod(p.stat().st_mode | 0o200)
+        install_engine(engine, staged)
         staged.rename(dest)
     return dest
 
@@ -85,34 +97,20 @@ def main(args):
     # Do not depend on a CA file under the build runner's Python prefix.
     if Path('/etc/ssl/cert.pem').is_file():
         os.environ.setdefault('SSL_CERT_FILE', '/etc/ssl/cert.pem')
-    from core import basepack, paths
-    from tools import basepack as pack_tool
+    from core import paths
+    from media_setup import prepare_media
     logfile = home / 'launcher.log'
     try:
         with logfile.open('ab') as log, (home / '.setup.lock').open('a') as lock:
             def run(script, *options):
                 subprocess.run([sys.executable, script, *options], cwd=tree, check=True, stdout=log, stderr=subprocess.STDOUT)
             fcntl.flock(lock, fcntl.LOCK_EX)
-            engine = Path(paths.engine())
-            if not engine.is_file():
-                engine = Path(apple('POSIX path of (choose file with prompt (item 1 of argv))', 'Select your extension-enabled orion2re executable (with its data folder beside it).'))
-            if not os.access(engine, os.X_OK) or not (engine.parent / 'data/base.zip').is_file():
-                raise ValueError(f'Expected an executable and adjacent data/base.zip at {engine}.')
-            game = choose_game(home, engine)
-            # The native engine resolves LBX files relative to its executable,
-            # not just its cwd. Deploy it beside the player's writable data.
-            deployed = game / 'orion2re'
-            if not deployed.exists():
-                with tempfile.TemporaryDirectory(dir=game) as scratch:
-                    candidate = Path(scratch) / 'orion2re'
-                    shutil.copy2(engine, candidate)
-                    candidate.rename(deployed)
-            engine = deployed
+            bundled = Path(sys._MEIPASS) / 'engine/orion2re'
+            game = choose_game(home, bundled)
+            engine = game / 'orion2re'
             os.environ.update(ORIONLAYER_ENGINE=str(engine), ORIONLAYER_GAME_DIR=str(game))
             paths.remember(str(engine), str(game))
-            needs_pack = bool(basepack.problems()) or pack_tool.outdated(basepack.base_dir())
-            if needs_pack:
-                apple('display dialog (item 1 of argv) buttons {"Cancel", "Download"} default button "Download"', 'Download the OrionLayer base pictures (about 1.9 GB)?')
+            needs_pack = prepare_media(home, apple, run)
             from tools import setup
             if (needs_pack or
                     any(not Path(p).exists() for _, _, p, _ in setup.STEPS) or

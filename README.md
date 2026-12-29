@@ -49,7 +49,7 @@ What changed lately and which problems are known: [CHANGELOG.md](CHANGELOG.md).
 | **Arch Linux / CachyOS** | Runs (tested on CachyOS with its build tools and SDL libraries already installed), but **not tested from an empty machine**. The package line below is Debian's; install the equivalents with `pacman` (build tools, cmake, ninja, git, python, xdotool and SDL3's build dependencies). |
 | Fedora, openSUSE, other Linux | **Not tested.** It should work with the equivalent packages, but nobody has tried. |
 | Windows | **Experimental.** Tried in a Windows 11 virtual machine, not on a real PC. See [On Windows](#on-windows). |
-| macOS (Apple silicon) | Experimental source build. The HD main menu ran in a macOS 15.5 arm64 virtual machine. See [On macOS](#on-macos-apple-silicon). |
+| macOS (Apple silicon) | Experimental app with bundled engine, or build from source. See [On macOS](#on-macos-apple-silicon). |
 
 You also need a desktop session (X11 or Wayland on Linux), a sound device (the engine
 stops at start without one) and your own copy of Master of Orion 2.
@@ -244,20 +244,22 @@ NEW GAME as in the original. Closing OrionLayer stops the game.
 ### On macOS (Apple silicon)
 
 **Test app (Apple silicon).** The macOS packaging workflow produces a zipped,
-ad-hoc-signed `.app`, not a notarized release. It contains the frontend and
-its Python runtime, not the game, engine, base pictures or ambassador films.
+ad-hoc-signed `.app`, not a notarized release. It includes the native engine,
+the frontend and Python. It does not include the game, base pictures or films.
 Download the workflow artifact, extract the ZIP and start `OrionLayer.app`.
 Use only an artifact from a build you trust.
  
-On first launch, select the extension-enabled native `orion2re` executable
-from an existing installation with `data/base.zip` beside it (inside `data/`).
-Select your own GOG Mac app or Master of Orion II game folder if asked. Setup
-uses a writable game folder, offers to download the base pictures if needed,
-and generates artwork and text outside the app. Allow several GB of free space.
+On first launch, select your GOG Mac app or Master of Orion II game folder.
+Setup makes a writable copy and leaves the original alone. It downloads the
+required base pictures (about 1.9 GB) if they are missing or out of date.
+Choose **With Films** to download all ambassador films as well, or **Without
+Films** to use still pictures. The dialog shows the remaining film download
+size. Setup remembers your choice. If a download fails, open the app again;
+it skips films already installed. Allow several GB of free space for downloads
+and for the artwork and text that setup generates.
 The default player folder is `~/Library/Application Support/OrionLayer/`;
 see `launcher.log` there if setup fails. Replace the app to update its code,
 not the player folder. Saved games remain in the writable game directory.
-Without a native engine installation, follow the source build below first.
 
 **From source.** The source build reached the HD main menu in
 a macOS 15.5 arm64 virtual machine. That test did not cover a full game,
